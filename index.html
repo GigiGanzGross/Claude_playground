@@ -187,20 +187,16 @@ cal.innerHTML=ord.map(n=>{const x=D[n-1];return '<button type="button" class="ce
 let toastT;const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove("show"),2600)};
 let cur=0,lastFocus=null;
 const show=n=>{const x=D[n-1];cur=n;$("sh-day").textContent=n+". Dezember";$("sh-word").textContent=x[0];$("sh-say").textContent=x[1];$("sh-ipa").textContent=P[n-1];$("sh-txt").textContent=x[2];$("sh-tip").textContent=x[3];$("prev").hidden=!opened.some(k=>k<n);$("sheet").classList.add("show");$("veil").classList.add("show");$("sheet").setAttribute("aria-hidden","false");setTimeout(()=>$("close").focus(),50)};
-const hide=()=>{try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}$("sheet").classList.remove("show");$("veil").classList.remove("show");$("sheet").setAttribute("aria-hidden","true");if(lastFocus)lastFocus.focus()};
+const hide=()=>{au.pause();$("sheet").classList.remove("show");$("veil").classList.remove("show");$("sheet").setAttribute("aria-hidden","true");if(lastFocus)lastFocus.focus()};
 cal.addEventListener("click",e=>{const b=e.target.closest(".cell");if(!b)return;const n=+b.dataset.n;
   if(n>allowed){b.classList.remove("nope");void b.offsetWidth;b.classList.add("nope");toast(allowed?"Geduld, Türchen "+n+" öffnet am "+n+". Dezember.":"Ab dem 1. Dezember geht es los.");return}
   lastFocus=b;
   if(!b.classList.contains("open")){b.classList.add("open");opened.push(n);save();setTimeout(()=>show(n),reduce?0:650)}else show(n)});
-const syn=window.speechSynthesis;let voice=null;
-const pick=()=>{try{const v=syn.getVoices();voice=v.find(o=>/^nb/i.test(o.lang))||v.find(o=>/^no/i.test(o.lang))||v.find(o=>/^nn/i.test(o.lang))||null}catch(e){voice=null}};
-if(syn){pick();syn.addEventListener?.("voiceschanged",pick)}
-$("play").addEventListener("click",()=>{const b=$("play");
-  if(!syn){toast("Dein Browser kann leider nichts vorlesen.");return}
-  pick();if(!voice){toast("Keine norwegische Stimme auf diesem Gerät. Die Lautschrift hilft weiter.");return}
-  try{syn.cancel();const u=new SpeechSynthesisUtterance(D[cur-1][0].replace("!",""));u.voice=voice;u.lang=voice.lang;u.rate=.8;
-    u.onstart=()=>b.classList.add("on");u.onend=u.onerror=()=>b.classList.remove("on");syn.speak(u)}
-  catch(e){toast("Vorlesen hat hier nicht geklappt.")}});
+const au=new Audio();au.preload="none";
+au.addEventListener("playing",()=>$("play").classList.add("on"));
+["ended","pause","error"].forEach(ev=>au.addEventListener(ev,()=>$("play").classList.remove("on")));
+$("play").addEventListener("click",()=>{au.pause();au.src="audio/"+String(cur).padStart(2,"0")+".mp3";au.currentTime=0;
+  const pr=au.play();if(pr&&pr.catch)pr.catch(()=>toast("Abspielen hat hier nicht geklappt. Ist der Ton an?"))});
 $("close").addEventListener("click",hide);$("veil").addEventListener("click",hide);
 $("prev").addEventListener("click",()=>{const p=opened.filter(k=>k<cur).sort((a,b)=>b-a)[0];if(p)show(p)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sheet").classList.contains("show"))hide()});
