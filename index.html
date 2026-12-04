@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Norwegischer Julekalender</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed: a quiet winter evening, wool and wood
+   IDEA a handmade wooden advent board hanging in a Norwegian hytte
+   PICTURE a night band with snowy spruces, a red hytte with a lit window, northern lights and falling snow
+   COLOUR spruce night ground, birch-snow ink, pale pine doors, wool red for the 24th and actions
+   TYPE Fraunces for carved numbers and words, Nunito Sans for text
+   LAYOUT scene band about 30% with title in the sky corner; 24 doors below: 4 columns on phone, 6 at 600px, 8 at 1000px */
+:root{color-scheme:dark;--bg:#10261f;--bg2:#163128;--ink:#f3efe6;--soft:#b9c7bd;--wood:#d9bf94;--wood2:#c4a572;--grain:#b08f5c;--red:#b5252f;--red2:#8e1b24;--snow:#f7f5ef;--aur:#7fe3b0}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.num,.word{font-family:Fraunces,Georgia,serif}
+.scene{position:relative;height:clamp(230px,34vh,380px);overflow:hidden;background:linear-gradient(#06130f,#0f2a22 70%,#163128)}
+.scene svg,.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.head{position:absolute;left:max(5vw,16px,env(safe-area-inset-left,0px));top:max(18px,env(safe-area-inset-top,0px));z-index:2;max-width:22ch}
+h1{margin:0;font-size:clamp(32px,7vw,52px);line-height:1.05;letter-spacing:-.02em;font-weight:700;text-wrap:balance}
+.sub{margin:.35em 0 0;color:var(--soft);font-size:16px}
+.lead{max-width:1000px;margin:0 auto 16px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;color:var(--soft)}
+.count{padding:4px 12px;border-radius:99px;background:var(--red);color:#fff;font-weight:700;white-space:nowrap}
+main{padding:clamp(22px,4vw,48px) max(5vw,16px,env(safe-area-inset-right,0px)) 32px max(5vw,16px,env(safe-area-inset-left,0px));background:var(--bg2)}
+.board{max-width:1000px;margin:0 auto;padding:clamp(10px,2vw,18px);border-radius:14px;background:repeating-linear-gradient(90deg,#5a3d22 0 3px,#61432a 3px 9px,#573a20 9px 11px),#5a3d22;box-shadow:inset 0 0 0 3px #3e2915,0 10px 0 #0b1c16}
+.cal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.6vw,14px)}
+@media(min-width:600px){.cal{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(min-width:1000px){.cal{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.cell{position:relative;aspect-ratio:1;perspective:700px;border:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer;border-radius:8px}
+.cell:focus-visible{outline:3px solid var(--snow);outline-offset:3px}
+.inside{position:absolute;inset:0;border-radius:8px;background:#f1ebde;color:#23362e;display:grid;place-items:center;align-content:center;gap:2px;padding:4px;box-shadow:inset 0 3px 8px rgba(0,0,0,.35);text-align:center}
+.inside svg{width:42%;height:auto;color:var(--red)}
+.inside .word{font-size:clamp(11px,2.6vw,14px);font-weight:700;line-height:1.1;overflow-wrap:anywhere}
+.door{position:absolute;inset:0;border-radius:8px;transform-origin:left center;transition:transform .9s cubic-bezier(.3,.7,.2,1);backface-visibility:hidden;background:radial-gradient(120% 80% at 30% 20%,rgba(255,255,255,.22),transparent 60%),repeating-linear-gradient(8deg,var(--wood) 0 6px,var(--wood2) 6px 7px,var(--wood) 7px 13px,var(--grain) 13px 14px);box-shadow:inset 0 0 0 2px rgba(80,50,20,.45),0 3px 0 #3a2614;display:grid;place-items:center}
+.door svg{position:absolute;left:19%;top:19%;width:62%;height:62%;color:rgba(120,70,30,.33)}
+.num{position:relative;font-size:clamp(24px,6vw,36px);font-weight:700;color:#4a2e14;text-shadow:0 1px 0 rgba(255,255,255,.45)}
+.knob{position:absolute;right:9%;top:50%;width:7px;height:7px;margin-top:-3px;border-radius:50%;background:#6b4320;box-shadow:0 1px 0 rgba(255,255,255,.4)}
+.cell.big .door{background:radial-gradient(120% 80% at 30% 20%,rgba(255,255,255,.2),transparent 60%),var(--red)}
+.cell.big .num{color:var(--snow);text-shadow:none}
+.cell.big .door svg{color:rgba(255,255,255,.28)}
+.cell.open .door{transform:rotateY(-108deg)}
+.cell.locked{cursor:default}
+.cell.today .door{box-shadow:inset 0 0 0 2px rgba(80,50,20,.45),0 3px 0 #3a2614,0 0 0 3px var(--snow)}
+.cell.nope{animation:nope .4s}
+@keyframes nope{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.note{max-width:1000px;margin:18px auto 0;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;color:var(--soft);font-size:14px}
+.btn{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid rgba(243,239,230,.35);background:transparent;color:var(--ink);font:600 15px "Nunito Sans",system-ui,sans-serif;cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--snow);outline-offset:2px}
+.btn.main{background:var(--red);border-color:var(--red)}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;transition:.3s;background:#f3efe6;color:#1b2f27;padding:10px 18px;border-radius:99px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.35);z-index:20;width:max-content;max-width:calc(100vw - 32px);text-align:center;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.veil{position:fixed;inset:0;background:rgba(4,12,9,.6);opacity:0;pointer-events:none;transition:opacity .3s;z-index:10}
+.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;max-height:88svh;overflow:auto;background:#f3efe6;color:#1d3129;border-radius:22px 22px 0 0;padding:14px 22px calc(22px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .4s cubic-bezier(.3,.7,.2,1);z-index:11}
+.sheet.show{transform:none}.veil.show{opacity:1;pointer-events:auto}
+@media(min-width:700px){.sheet{bottom:50%;border-radius:22px;transform:translateY(60%) scale(.96);opacity:0}.sheet.show{transform:translateY(50%);opacity:1}}
+.grip{width:44px;height:5px;border-radius:9px;background:#c9c0ae;margin:0 auto 14px}
+.knit{height:22px;margin:0 -22px 16px;background:var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M11 3l4 8-4 8-4-8z' fill='%23f3efe6'/%3E%3Ccircle cx='0' cy='11' r='2' fill='%23f3efe6'/%3E%3Ccircle cx='22' cy='11' r='2' fill='%23f3efe6'/%3E%3C/svg%3E") repeat-x center}
+.day{margin:0;color:var(--red2);font-weight:700;font-size:15px}
+.sheet h2{margin:2px 0 0;font-size:clamp(32px,8vw,44px);line-height:1.05;letter-spacing:-.02em}
+.say{margin:2px 0 12px;color:#55665d;font-size:15px}
+.sheet p.txt{margin:0 0 14px;font-size:17px}
+.tip{background:#e6decc;border-radius:12px;padding:12px 14px;margin:0 0 18px}
+.tip b{color:var(--red2)}
+.row{display:flex;gap:10px;justify-content:flex-end}
+.sheet .btn{color:#1d3129;border-color:#b9ad97}
+.sheet .btn.main{color:#fff;border-color:var(--red)}
+footer{padding:22px max(5vw,16px) calc(28px + env(safe-area-inset-bottom,0px));text-align:center;color:var(--soft);font-size:14px;background:var(--bg)}
+@media(prefers-reduced-motion:reduce){.door,.sheet,.toast,.veil{transition:none}.cell.nope{animation:none}}
+</style>
+</head>
+<body>
+<header class="scene" aria-label="Verschneite Winternacht mit roter Hütte und Nordlicht">
+  <svg id="art" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="aur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe3b0" stop-opacity="0"/><stop offset=".55" stop-color="#7fe3b0" stop-opacity=".45"/><stop offset="1" stop-color="#7fe3b0" stop-opacity="0"/></linearGradient>
+      <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f5ef"/><stop offset="1" stop-color="#c9d6d0"/></linearGradient>
+      <symbol id="tree" viewBox="0 0 60 120"><path d="M30 0 52 42H40l18 34H44l16 30H0l16-30H2l18-34H8z" fill="#0d2a20"/><path d="M30 0 52 42H40l18 34H44l16 30H30z" fill="#0a2119"/><path d="M30 0 40 19 34 16 30 22 26 15 20 19zM8 42h10l4 6 6-5 6 5 5-6h13l-3-4H11zM2 76h14l5 6 9-6 8 6 7-6h17l-3-4H5z" fill="#f2f0e8"/><rect x="26" y="106" width="8" height="14" fill="#2b1a10"/></symbol>
+      <symbol id="star" viewBox="-50 -50 100 100"><path fill="currentColor" d="M0.0 0.0 10.0 -24.0 0.0 -48.0 -10.0 -24.0ZM0.0 0.0 24.0 -9.9 33.9 -33.9 9.9 -24.0ZM0.0 0.0 24.0 10.0 48.0 -0.0 24.0 -10.0ZM0.0 0.0 9.9 24.0 33.9 33.9 24.0 9.9ZM0.0 0.0 -10.0 24.0 0.0 48.0 10.0 24.0ZM0.0 0.0 -24.0 9.9 -33.9 33.9 -9.9 24.0ZM0.0 0.0 -24.0 -10.0 -48.0 0.0 -24.0 10.0ZM0.0 0.0 -9.9 -24.0 -33.9 -33.9 -24.0 -9.9Z"/></symbol>
+    </defs>
+    <circle cx="1040" cy="78" r="26" fill="#f2efe2"/><circle cx="1050" cy="72" r="26" fill="#0a1d17" opacity=".35"/>
+    <path d="M520 150C640 60 760 140 880 70S1100 40 1240 90L1240 170C1100 120 980 190 880 150S640 120 520 190Z" fill="url(#aur)"/>
+    <path d="M600 120C700 70 820 120 920 60S1120 30 1220 60L1220 100C1120 80 1000 130 920 110S720 120 600 160Z" fill="url(#aur)" opacity=".6"/>
+    <g id="stars"></g>
+    <path d="M0 300C200 250 380 280 560 262S900 230 1200 270V400H0Z" fill="#dfe8e3" opacity=".55"/>
+    <g id="far"></g>
+    <path d="M0 330C220 300 420 320 640 308S980 296 1200 318V400H0Z" fill="url(#hill)"/>
+    <g transform="translate(610 238)">
+      <path d="M-6 94 168 94 176 106-14 106Z" fill="#c9d6d0"/>
+      <rect x="0" y="40" width="160" height="58" fill="#a8222b"/>
+      <rect x="0" y="40" width="160" height="58" fill="url(#hill)" opacity="0" />
+      <path d="M0 44H160M0 56H160M0 68H160M0 80H160" stroke="#8a1a22" stroke-width="2"/>
+      <path d="M-14 44 80-4 174 44Z" fill="#2a1a10"/>
+      <path d="M-18 44 80-8 178 44 170 44 80-1-10 44Z" fill="#f7f5ef"/>
+      <path d="M-14 44 80-4 174 44 80 6Z" fill="#f7f5ef" opacity=".9"/>
+      <rect x="120" y="6" width="14" height="24" fill="#3b2a20"/><rect x="117" y="2" width="20" height="6" fill="#f7f5ef"/>
+      <rect x="22" y="56" width="30" height="26" fill="#ffd27a"/><path d="M37 56V82M22 69H52" stroke="#f3efe6" stroke-width="3"/>
+      <rect x="98" y="54" width="26" height="42" fill="#f3efe6"/><rect x="102" y="58" width="18" height="38" fill="#5a2a1a"/>
+      <path d="M10 82 64 82" stroke="#f7f5ef" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <path d="M-10 360C260 340 520 352 760 346S1060 340 1210 352V400H-10Z" fill="#f7f5ef"/>
+    <g id="near"></g>
+  </svg>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <div class="head">
+    <h1>Julekalender</h1>
+    <p class="sub">24 Luken aus dem Norden bis Heiligabend</p>
+  </div>
+</header>
+<main>
+  <p class="lead"><span class="count" id="count"></span> <span id="hint">Tippe auf das Türchen von heute.</span></p>
+  <div class="board"><div class="cal" id="cal"></div></div>
+  <div class="note"><span>Jede Luke: ein norwegisches Wort und eine Idee für den Tag.</span><button class="btn" id="reset" type="button">Türen wieder schließen</button></div>
+</main>
+<footer>God jul! · Geöffnete Türchen merkt sich nur dieser Browser.</footer>
+<div class="veil" id="veil"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-word" aria-hidden="true">
+  <div class="grip"></div><div class="knit"></div>
+  <p class="day" id="sh-day"></p>
+  <h2 id="sh-word"></h2>
+  <p class="say" id="sh-say"></p>
+  <p class="txt" id="sh-txt"></p>
+  <p class="tip"><b>Heute:</b> <span id="sh-tip"></span></p>
+  <div class="row"><button class="btn" id="prev" type="button">Zurück</button><button class="btn main" id="close" type="button">Schließen</button></div>
+</section>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const D=[
+["Adventsstjerne","Adventsstern","Ab dem ersten Advent leuchten in vielen norwegischen Fenstern Papiersterne und Kerzenleuchter. In der dunklen Jahreszeit sieht man sie schon von Weitem über den Schnee.","Stell ein Licht ins Fenster, das man von draußen sieht."],
+["Kos","gemütliches Beisammensein","Kos ist das norwegische Wort für Wärme, Nähe und Gemütlichkeit: Decke, Kerze, heißer Tee, gute Gesellschaft. Man sagt auch: Vi koser oss, wir machen es uns gemütlich.","Plane einen Abend ohne Bildschirm, nur mit Kerzen und Gesellschaft."],
+["Pepperkaker","Pfefferkuchen","Dünne, knusprige Gewürzkekse mit Zimt, Nelken und Ingwer. Viele Familien backen daraus auch ein Pfefferkuchenhaus, und in Bergen entsteht jedes Jahr eine ganze Pfefferkuchenstadt.","Back eine Handvoll Kekse, oder kauf welche und verschenk die Hälfte."],
+["Sju slag","sieben Sorten","Eine alte Tradition sagt: Zu Weihnachten gehören sieben Sorten Kekse in die Dose. Dazu zählen oft Sandkaker, Goro, Serinakaker und Krumkaker.","Zähl, wie viele Sorten Kekse du dieses Jahr zusammenbekommst."],
+["Gløgg","Glühwein","Norwegischer Gløgg wird mit Rosinen und gehackten Mandeln im Becher serviert, mit oder ohne Alkohol. Den Löffel braucht man für das, was am Boden liegt.","Mach dir einen heißen Saft mit Zimt und ein paar Rosinen."],
+["Nisse","Wichtel","Der Nisse ist ein kleiner, bärtiger Hofgeist mit roter Zipfelmütze. Der Julenisse bringt an Heiligabend die Geschenke, meist persönlich und nicht durch den Schornstein.","Versteck für jemanden eine kleine Überraschung."],
+["Fjøsnisse","Stallwichtel","Der Nisse im Stall passt auf Hof und Tiere auf. Damit er gut gelaunt bleibt, bekommt er an Heiligabend eine Schale Grütze mit einem Klecks Butter. Vergisst man ihn, spielt er Streiche.","Stell jemandem, der dir hilft, etwas Gutes hin."],
+["Julenek","Weihnachtsgarbe","Eine Garbe aus Hafer oder Gerste, die an Haus oder Scheune gebunden wird, damit auch die Vögel ein Weihnachtsessen haben.","Häng Futter für die Vögel auf."],
+["Ut på tur","raus auf Tour","Ut på tur, aldri sur: Draußen unterwegs ist man nie schlecht gelaunt. Norweger gehen bei jedem Wetter raus, im Winter gern auf Ski.","Geh heute mindestens 20 Minuten draußen spazieren."],
+["Mørketid","dunkle Zeit","Im Norden Norwegens geht die Sonne um diese Zeit wochenlang gar nicht auf. Es bleibt trotzdem nicht ganz dunkel: Mittags glüht der Himmel blau und rosa.","Achte heute bewusst darauf, wann es hell und wann es dunkel wird."],
+["Nordlys","Nordlicht","Grüne, manchmal violette Lichtschleier, die über den Polarhimmel ziehen. Sie entstehen, wenn Teilchen der Sonne auf die Lufthülle der Erde treffen.","Schau abends einmal bewusst in den Nachthimmel."],
+["Lusekofte","Lauspullover","Der klassische Strickpullover aus Setesdal mit kleinen Punkten, den Läusen, zwischen den Mustern. Er wurde früher oft zum Kirchgang getragen.","Zieh heute deinen wärmsten Pullover an."],
+["Luciadagen","Luciatag","Am 13. Dezember ziehen Kinder in weißen Gewändern mit Kerzen durch Schulen und Kindergärten und singen. Dazu gibt es Lussekatter, Safranbrötchen in S-Form.","Gönn dir heute etwas Gebäck mit Safran oder Hefe."],
+["Selburose","Selbu-Rose","Der achtblättrige Stern, wie auf diesen Türchen, stammt von den Selbu-Fäustlingen. Eine junge Strickerin aus Selbu soll das Muster um 1850 bekannt gemacht haben.","Wärm dir heute die Hände an etwas Selbstgemachtem."],
+["Peis","Kamin","Ein knisterndes Feuer im Kamin gehört für viele Norweger zum Winter wie der Schnee. In der Hütte ist es oft auch die einzige Heizung.","Mach das große Licht aus und zünde Kerzen an."],
+["Julekurv","Weihnachtskorb","Geflochtene Herzen aus rotem und weißem Papier hängen am Baum. Oft liegt eine Kleinigkeit darin, Nüsse oder Süßes.","Flecht oder bastle einen kleinen Anhänger."],
+["Krumkaker","gerollte Waffeln","Hauchdünne Waffeln aus einem verzierten Eisen, noch warm zu Tüten gerollt und mit Sahne gefüllt.","Iss heute etwas, das man mit Sahne füllt."],
+["Risengrynsgrøt","Milchreis","An Heiligabend gibt es mittags oft Milchreis mit Zimt, Zucker und Butter. In einer Schüssel steckt eine Mandel. Wer sie findet, bekommt ein Marzipanschwein.","Versteck beim Essen eine kleine Überraschung."],
+["Riskrem","Reiscreme","Was vom Milchreis übrig bleibt, wird mit geschlagener Sahne zu Riskrem und mit roter Beerensoße als Nachtisch serviert.","Mach aus Resten etwas Neues."],
+["Gå rundt treet","um den Baum gehen","An Heiligabend fassen sich alle an den Händen und gehen singend um den Weihnachtsbaum, bevor die Geschenke geöffnet werden.","Sing heute ein Lied, auch wenn es nur in der Küche ist."],
+["Vintersolverv","Wintersonnenwende","Um den 21. Dezember ist die längste Nacht des Jahres. Ab jetzt werden die Tage wieder länger, erst um Minuten, dann um Stunden.","Feier das Licht: ein Gang raus, eine Kerze mehr."],
+["Ribbe og pinnekjøtt","Rippchen und Stockfleisch","Im Osten Norwegens gibt es an Heiligabend oft Ribbe, Schweinerippe mit knuspriger Schwarte. Im Westen dagegen Pinnekjøtt, gesalzene Lammrippen über Birkenstäbchen gedämpft.","Überleg dir, was bei dir an Heiligabend auf den Tisch kommt."],
+["Lille julaften","kleiner Heiligabend","Am 23. Dezember wird der Baum geschmückt, und im Fernsehen läuft in Norwegen Grevinnen og hovmesteren, bei uns bekannt als Dinner for One.","Schmück heute etwas, einen Baum, einen Zweig oder den Tisch."],
+["God jul!","Frohe Weihnachten!","Um 17 Uhr läuten die Kirchenglocken im ganzen Land Weihnachten ein. Im Fernsehen läuft Tre nøtter til Askepott, Drei Haselnüsse für Aschenbrödel, und dann ist es Zeit für Essen, Baum und Geschenke.","Lass es dir gut gehen. God jul!"]
+];
+const $=id=>document.getElementById(id);
+const KEY="julekalender-open";
+let opened=[];try{opened=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){opened=[]}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(opened))}catch(e){}};
+const now=new Date(),m=now.getMonth(),d=now.getDate(),y=now.getFullYear();
+const allowed=m===11?Math.min(d,24):(m===0?24:0);
+const today=m===11&&d<=24?d:0;
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let c;
+if(m===11&&d<24)c=(24-d)===1?"Noch 1 Tag bis Heiligabend":"Noch "+(24-d)+" Tage bis Heiligabend";
+else if(m===11&&d===24)c="Heute ist Heiligabend";
+else if(m===11||m===0)c="God jul og godt nytt år";
+else{const t=Math.round((new Date(y,11,1)-new Date(y,m,d))/864e5);c="Noch "+t+" Tage bis zum ersten Türchen"}
+$("count").textContent=c;
+if(!allowed)$("hint").textContent="Das erste Türchen öffnet am 1. Dezember.";
+const star='<svg viewBox="-50 -50 100 100" aria-hidden="true"><path fill="currentColor" d="M0.0 0.0 10.0 -24.0 0.0 -48.0 -10.0 -24.0ZM0.0 0.0 24.0 -9.9 33.9 -33.9 9.9 -24.0ZM0.0 0.0 24.0 10.0 48.0 -0.0 24.0 -10.0ZM0.0 0.0 9.9 24.0 33.9 33.9 24.0 9.9ZM0.0 0.0 -10.0 24.0 0.0 48.0 10.0 24.0ZM0.0 0.0 -24.0 9.9 -33.9 33.9 -9.9 24.0ZM0.0 0.0 -24.0 -10.0 -48.0 0.0 -24.0 10.0ZM0.0 0.0 -9.9 -24.0 -33.9 -33.9 -24.0 -9.9Z"/></svg>';
+const cal=$("cal");
+cal.innerHTML=D.map((x,i)=>{const n=i+1;return '<button type="button" class="cell'+(n===24?" big":"")+(n>allowed?" locked":"")+(n===today?" today":"")+(opened.includes(n)?" open":"")+'" data-n="'+n+'" aria-label="Türchen '+n+(n>allowed?", noch verschlossen":"")+'"><span class="inside">'+star+'<span class="word">'+x[0]+'</span></span><span class="door">'+star+'<span class="num">'+n+'</span><span class="knob"></span></span></button>'}).join("");
+let toastT;const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove("show"),2600)};
+let cur=0,lastFocus=null;
+const show=n=>{const x=D[n-1];cur=n;$("sh-day").textContent=n+". Dezember";$("sh-word").textContent=x[0];$("sh-say").textContent=x[1];$("sh-txt").textContent=x[2];$("sh-tip").textContent=x[3];$("prev").hidden=!opened.some(k=>k<n);$("sheet").classList.add("show");$("veil").classList.add("show");$("sheet").setAttribute("aria-hidden","false");setTimeout(()=>$("close").focus(),50)};
+const hide=()=>{$("sheet").classList.remove("show");$("veil").classList.remove("show");$("sheet").setAttribute("aria-hidden","true");if(lastFocus)lastFocus.focus()};
+cal.addEventListener("click",e=>{const b=e.target.closest(".cell");if(!b)return;const n=+b.dataset.n;
+  if(n>allowed){b.classList.remove("nope");void b.offsetWidth;b.classList.add("nope");toast(allowed?"Geduld, Türchen "+n+" öffnet am "+n+". Dezember.":"Ab dem 1. Dezember geht es los.");return}
+  lastFocus=b;
+  if(!b.classList.contains("open")){b.classList.add("open");opened.push(n);save();setTimeout(()=>show(n),reduce?0:650)}else show(n)});
+$("close").addEventListener("click",hide);$("veil").addEventListener("click",hide);
+$("prev").addEventListener("click",()=>{const p=opened.filter(k=>k<cur).sort((a,b)=>b-a)[0];if(p)show(p)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sheet").classList.contains("show"))hide()});
+let ty=null;$("sheet").addEventListener("touchstart",e=>{ty=$("sheet").scrollTop===0?e.touches[0].clientY:null},{passive:true});
+$("sheet").addEventListener("touchend",e=>{if(ty!==null&&e.changedTouches[0].clientY-ty>70)hide();ty=null});
+$("reset").addEventListener("click",()=>{opened=[];save();cal.querySelectorAll(".open").forEach(b=>b.classList.remove("open"));toast("Alle Türchen sind wieder zu.")});
+let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;
+const tr=(x,yb,h,o)=>'<use href="#tree" x="'+(x-h/4).toFixed(1)+'" y="'+(yb-h).toFixed(1)+'" width="'+(h/2).toFixed(1)+'" height="'+h.toFixed(1)+'"'+(o?' opacity="'+o+'"':'')+'/>';
+let st="";for(let i=0;i<70;i++)st+='<circle cx="'+(r()*1200).toFixed(0)+'" cy="'+(r()*230).toFixed(0)+'" r="'+(r()*1.3+.4).toFixed(1)+'" fill="#f3efe6" opacity="'+(r()*.6+.3).toFixed(2)+'"/>';
+$("stars").innerHTML=st;
+let far="";for(let x=-20;x<1220;x+=28+r()*30){if(x>560&&x<820)continue;far+=tr(x,300+r()*14,60+r()*50,.55)}
+$("far").innerHTML=far;
+let near="";[40,120,200,300,420,880,960,1050,1150].forEach(x=>{near+=tr(x+r()*30,372+r()*12,120+r()*70)});
+$("near").innerHTML=near;
+const cv=$("snow"),cx=cv.getContext("2d"),sc=cv.parentElement;let W=0,H=0,fl=[];
+const size=()=>{const dpr=Math.min(devicePixelRatio||1,2);W=sc.clientWidth;H=sc.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);fl=Array.from({length:Math.round(W/9)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+.6,v:Math.random()*.5+.25,p:Math.random()*6}));if(reduce)paint()};
+const paint=()=>{cx.clearRect(0,0,W,H);cx.fillStyle="rgba(247,245,239,.85)";for(const f of fl){cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}};
+const tick=()=>{for(const f of fl){f.y+=f.v;f.p+=.01;f.x+=Math.sin(f.p)*.3;if(f.y>H+4){f.y=-4;f.x=Math.random()*W}}paint();requestAnimationFrame(tick)};
+const ro=new ResizeObserver(size);ro.observe(sc);size();if(!reduce)requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
