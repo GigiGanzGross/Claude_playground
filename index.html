@@ -62,7 +62,14 @@ main{padding:clamp(22px,4vw,48px) max(5vw,16px,env(safe-area-inset-right,0px)) 3
 .knit{height:22px;margin:0 -22px 16px;background:var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M11 3l4 8-4 8-4-8z' fill='%23f3efe6'/%3E%3Ccircle cx='0' cy='11' r='2' fill='%23f3efe6'/%3E%3Ccircle cx='22' cy='11' r='2' fill='%23f3efe6'/%3E%3C/svg%3E") repeat-x center}
 .day{margin:0;color:var(--red2);font-weight:700;font-size:15px}
 .sheet h2{margin:2px 0 0;font-size:clamp(32px,8vw,44px);line-height:1.05;letter-spacing:-.02em}
-.say{margin:2px 0 12px;color:#55665d;font-size:15px}
+.say{margin:2px 0 10px;color:#55665d;font-size:15px}
+.speak{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px}
+.play{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border-radius:99px;border:1.5px solid var(--red);background:#fff;color:var(--red2);font:700 15px "Nunito Sans",system-ui,sans-serif;cursor:pointer}
+.play svg{width:22px;height:22px}
+.play:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.play.on{background:var(--red);color:#fff}
+.ipa{color:#33463d;font-size:15px}
+.ipa b{font-weight:700}
 .sheet p.txt{margin:0 0 14px;font-size:17px}
 .tip{background:#e6decc;border-radius:12px;padding:12px 14px;margin:0 0 18px}
 .tip b{color:var(--red2)}
@@ -123,6 +130,7 @@ footer{padding:22px max(5vw,16px) calc(28px + env(safe-area-inset-bottom,0px));t
   <p class="day" id="sh-day"></p>
   <h2 id="sh-word"></h2>
   <p class="say" id="sh-say"></p>
+  <div class="speak"><button class="play" id="play" type="button" aria-label="Aussprache anhören"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Anhören</button><span class="ipa">Sprich etwa: <b id="sh-ipa"></b></span></div>
   <p class="txt" id="sh-txt"></p>
   <p class="tip"><b>Heute:</b> <span id="sh-tip"></span></p>
   <div class="row"><button class="btn" id="prev" type="button">Zurück</button><button class="btn main" id="close" type="button">Schließen</button></div>
@@ -156,6 +164,7 @@ const D=[
 ["Lille julaften","kleiner Heiligabend","Am 23. Dezember wird der Baum geschmückt, und im Fernsehen läuft in Norwegen Grevinnen og hovmesteren, bei uns bekannt als Dinner for One.","Schmück heute etwas, einen Baum, einen Zweig oder den Tisch."],
 ["God jul!","Frohe Weihnachten!","Um 17 Uhr läuten die Kirchenglocken im ganzen Land Weihnachten ein. Im Fernsehen läuft Tre nøtter til Askepott, Drei Haselnüsse für Aschenbrödel, und dann ist es Zeit für Essen, Baum und Geschenke.","Lass es dir gut gehen. God jul!"]
 ];
+const P=["ad-WENTS-schärne", "kuhs", "PEPP-er-kahker", "schüh schlahg", "glögg", "NISS-e", "FJÖHS-nisse", "JÜH-le-nehk", "üht po tühr", "MÖR-ke-tih", "NUHR-lühs", "LÜH-se-koffte", "lü-SIH-a-dahgen", "SELL-bü-ruhse", "päis", "JÜH-le-kürw", "KRÜMM-kahker", "RIH-sen-grühns-gröht", "RIHS-krehm", "goh rünt TREH-e", "WINN-ter-schol-wärw", "RIBB-e o PINN-e-chött", "LILL-e JÜHL-aften", "guh jühl"];
 const $=id=>document.getElementById(id);
 const KEY="julekalender-open";
 let opened=[];try{opened=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){opened=[]}
@@ -177,12 +186,21 @@ let q=1225;const ord=Array.from({length:24},(_,i)=>i+1);for(let i=23;i>0;i--){q=
 cal.innerHTML=ord.map(n=>{const x=D[n-1];return '<button type="button" class="cell'+(n===24?" big":"")+(n>allowed?" locked":"")+(n===today?" today":"")+(opened.includes(n)?" open":"")+'" data-n="'+n+'" aria-label="Türchen '+n+(n>allowed?", noch verschlossen":"")+'"><span class="inside">'+star+'<span class="word">'+x[0]+'</span></span><span class="door">'+star+'<span class="num">'+n+'</span><span class="knob"></span></span></button>'}).join("");
 let toastT;const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove("show"),2600)};
 let cur=0,lastFocus=null;
-const show=n=>{const x=D[n-1];cur=n;$("sh-day").textContent=n+". Dezember";$("sh-word").textContent=x[0];$("sh-say").textContent=x[1];$("sh-txt").textContent=x[2];$("sh-tip").textContent=x[3];$("prev").hidden=!opened.some(k=>k<n);$("sheet").classList.add("show");$("veil").classList.add("show");$("sheet").setAttribute("aria-hidden","false");setTimeout(()=>$("close").focus(),50)};
-const hide=()=>{$("sheet").classList.remove("show");$("veil").classList.remove("show");$("sheet").setAttribute("aria-hidden","true");if(lastFocus)lastFocus.focus()};
+const show=n=>{const x=D[n-1];cur=n;$("sh-day").textContent=n+". Dezember";$("sh-word").textContent=x[0];$("sh-say").textContent=x[1];$("sh-ipa").textContent=P[n-1];$("sh-txt").textContent=x[2];$("sh-tip").textContent=x[3];$("prev").hidden=!opened.some(k=>k<n);$("sheet").classList.add("show");$("veil").classList.add("show");$("sheet").setAttribute("aria-hidden","false");setTimeout(()=>$("close").focus(),50)};
+const hide=()=>{try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}$("sheet").classList.remove("show");$("veil").classList.remove("show");$("sheet").setAttribute("aria-hidden","true");if(lastFocus)lastFocus.focus()};
 cal.addEventListener("click",e=>{const b=e.target.closest(".cell");if(!b)return;const n=+b.dataset.n;
   if(n>allowed){b.classList.remove("nope");void b.offsetWidth;b.classList.add("nope");toast(allowed?"Geduld, Türchen "+n+" öffnet am "+n+". Dezember.":"Ab dem 1. Dezember geht es los.");return}
   lastFocus=b;
   if(!b.classList.contains("open")){b.classList.add("open");opened.push(n);save();setTimeout(()=>show(n),reduce?0:650)}else show(n)});
+const syn=window.speechSynthesis;let voice=null;
+const pick=()=>{try{const v=syn.getVoices();voice=v.find(o=>/^nb/i.test(o.lang))||v.find(o=>/^no/i.test(o.lang))||v.find(o=>/^nn/i.test(o.lang))||null}catch(e){voice=null}};
+if(syn){pick();syn.addEventListener?.("voiceschanged",pick)}
+$("play").addEventListener("click",()=>{const b=$("play");
+  if(!syn){toast("Dein Browser kann leider nichts vorlesen.");return}
+  pick();if(!voice){toast("Keine norwegische Stimme auf diesem Gerät. Die Lautschrift hilft weiter.");return}
+  try{syn.cancel();const u=new SpeechSynthesisUtterance(D[cur-1][0].replace("!",""));u.voice=voice;u.lang=voice.lang;u.rate=.8;
+    u.onstart=()=>b.classList.add("on");u.onend=u.onerror=()=>b.classList.remove("on");syn.speak(u)}
+  catch(e){toast("Vorlesen hat hier nicht geklappt.")}});
 $("close").addEventListener("click",hide);$("veil").addEventListener("click",hide);
 $("prev").addEventListener("click",()=>{const p=opened.filter(k=>k<cur).sort((a,b)=>b-a)[0];if(p)show(p)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sheet").classList.contains("show"))hide()});
