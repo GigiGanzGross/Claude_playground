@@ -8,3 +8,7 @@ This is a personal playground repository for experimenting with Claude Code. At 
 
 - Default branch: `main`
 - The repository is **public**: everything committed is visible to anyone.
+
+## Workflow
+
+The owner has authorized pushing directly to `main` in this repository; no pull request is needed.
